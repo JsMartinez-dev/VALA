@@ -4,12 +4,15 @@
   "private": true,
   "type": "module",
   "overrides": {
-    "@blocknote/core": { "uuid": "11.1.1" }
+    "@blocknote/core": {
+      "uuid": "11.1.1"
+    }
   },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "playwright test"
+    "test": "playwright test",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@blocknote/core": "^0.47.0",
@@ -22,6 +25,9 @@
     "@mantine/hooks": "^8.3.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@tauri-apps/plugin-fs": "2.8.0",
+    "@tauri-apps/plugin-sql": "2.7.0",
     "dexie": "^4.2.0",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
@@ -32,6 +38,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
+    "@tauri-apps/cli": "2.13.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.9.3",

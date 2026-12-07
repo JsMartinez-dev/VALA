@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VALA",
+  "version": "1.0.0",
+  "identifier": "co.entredias.vala",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:5173",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "VALA",
+        "create": false,
+        "width": 1200,
+        "height": 800,
+        "minWidth": 390,
+        "minHeight": 550,
+        "dragDropEnabled": false,
+        "devtools": false
+      }
+    ]
+  },
+  "plugins": {
+    "sql": { "preload": ["sqlite:vala.db"] },
+    "fs": { "requireLiteralLeadingDot": true }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}
