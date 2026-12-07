@@ -13,7 +13,6 @@ import { Month } from "./Month";
 import {
   api,
   flush,
-  serial,
   HttpError,
   months,
   names,
@@ -197,7 +196,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
   useEffect(() => {
     const sync = () => {
       if (section === "edit" || section === "entry" || id) return;
-      serial(() => flush(user))
+      flush(user)
         .then(reload)
         .catch(warn);
     };

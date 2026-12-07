@@ -228,7 +228,13 @@ pub fn vala_media_store(
         return Err(err(500, "No se pudo guardar el archivo."));
     }
 
-    let conn = open_conn(&app)?;
+    let conn = match open_conn(&app) {
+        Ok(conn) => conn,
+        Err(error) => {
+            let _ = fs::remove_file(&abs);
+            return Err(error);
+        }
+    };
     let id = Uuid::new_v4().to_string();
     let kind = if is_audio { "audio" } else { "image" };
     conn.execute(

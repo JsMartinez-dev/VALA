@@ -14,6 +14,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const tauriConfig = JSON.parse(readFileSync(join(root, "src-tauri/tauri.conf.json"), "utf8"));
+const desktopBridge = readFileSync(join(root, "src/data.ts"), "utf8");
+const monthView = readFileSync(join(root, "src/Month.tsx"), "utf8");
+const appShell = readFileSync(join(root, "src/main.tsx"), "utf8");
 const outFile = join(mkdtempSync(join(tmpdir(), "vala-check-")), "core.mjs");
 await esbuild.build({
   entryPoints: [join(root, "src/desktopCore.ts")],
@@ -38,6 +41,11 @@ const throwsStatus = async (fn, status, name) => {
 };
 
 check("config de Tauri no usa objeto inválido para el plugin dialog", tauriConfig.plugins?.dialog == null);
+check("SQLite de escritorio no se precarga fuera de la carpeta local de VALA", tauriConfig.plugins?.sql?.preload == null);
+check("subida de medios envía fileName con el casing esperado por Tauri", /owner: expectedOwner,\s*fileName: file\.name/.test(desktopBridge));
+check("parámetros Rust compuestos usan camelCase en el puente", !/\b(?:file_name|current_password|new_password|reset_version):/.test(desktopBridge));
+check("guardar contenido mensual no anida sendDraft en la cola serial", !/serial\(\s*\(\)\s*=>\s*sendDraft\(/.test(monthView));
+check("sincronizar borradores no anida flush en la cola serial", !/serial\(\s*\(\)\s*=>\s*flush\(/.test(appShell));
 
 const { db } = makeDb();
 eq(await core.runMigrations(db), 3, "migraciones a versión 3");

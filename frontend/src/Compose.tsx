@@ -93,6 +93,11 @@ export function Compose({
         }
         setLoaded(true);
       }
+    }).catch(() => {
+      if (live) {
+        setStatus("No se pudo cargar el borrador local. Los cambios que hagas aquí podrían no guardarse.");
+        setLoaded(true);
+      }
     });
     window.addEventListener("online", save);
     return () => {

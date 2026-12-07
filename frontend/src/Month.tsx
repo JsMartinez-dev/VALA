@@ -115,7 +115,7 @@ export function Month({
       await notebook.drafts.put({ key, user, token, path: server, field: "reflectionText",
         original: board.content.reflectionText, content: {reflectionText},
         version: board.version, resetVersion: board.resetVersion });
-      await serial(() => sendDraft(key, user));
+      await sendDraft(key, user);
       reload();
       notify("Reflexión guardada.");
     } catch (e) {
@@ -276,7 +276,7 @@ export function Month({
     try {
       await notebook.drafts.put({key, user, path, token, kind, content,
         version: item?.version || 0, resetVersion: board.resetVersion});
-      await serial(() => sendDraft(key,user));
+      await sendDraft(key,user);
       reload();
     } catch (error) {
       notify(error instanceof Error ? error.message : "No se pudo guardar el cambio.");

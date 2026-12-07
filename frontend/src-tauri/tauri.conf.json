@@ -31,7 +31,6 @@
     ]
   },
   "plugins": {
-    "sql": { "preload": ["sqlite:vala.db"] },
     "fs": { "requireLiteralLeadingDot": true }
   },
   "bundle": {

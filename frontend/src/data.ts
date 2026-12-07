@@ -315,7 +315,7 @@ async function desktopApi(path: string, method: string, body: any, owner: string
   if (p === "/change-password" && method === "POST") {
     if (!owner) fail(401);
     return desktopCall("change_password",
-      { owner, current_password: String(body?.currentPassword ?? ""), new_password: String(body?.newPassword ?? "") },
+      { owner, currentPassword: String(body?.currentPassword ?? ""), newPassword: String(body?.newPassword ?? "") },
       (db) => core.changePassword(db, owner, String(body?.currentPassword ?? ""), String(body?.newPassword ?? "")));
   }
   if (p === "/logout" && method === "POST") {
@@ -421,7 +421,7 @@ async function desktopApi(path: string, method: string, body: any, owner: string
       if (method === "PUT") {
         const stored = toStored(body?.content ?? {}) as Content;
         const version = await desktopCall<number>("save_item",
-          { owner, year, month, id: itemId, kind: body?.kind ?? "entry", version: Number(body?.version ?? 0), reset_version: body?.resetVersion ?? 0, content: stored },
+          { owner, year, month, id: itemId, kind: body?.kind ?? "entry", version: Number(body?.version ?? 0), resetVersion: body?.resetVersion ?? 0, content: stored },
           (db) => core.saveItem(db, owner, year, month, itemId, body?.kind ?? "entry", Number(body?.version ?? 0), body?.resetVersion, stored));
         return version;
       }
@@ -438,7 +438,7 @@ async function desktopApi(path: string, method: string, body: any, owner: string
     if (method === "PUT") {
       const stored = toStored(body?.content ?? {}) as Content;
       return desktopCall<number>("edit_board",
-        { owner, year, month, version: Number(body?.version ?? 0), reset_version: body?.resetVersion ?? 0, content: stored },
+        { owner, year, month, version: Number(body?.version ?? 0), resetVersion: body?.resetVersion ?? 0, content: stored },
         (db) => core.editBoard(db, owner, year, month, Number(body?.version ?? 0), body?.resetVersion, stored));
     }
     if (method === "DELETE") {
@@ -698,7 +698,7 @@ export async function upload(file: File, audio = false): Promise<string> {
       let binary = "";
       for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const res = await invoke<{ relative: string }>("vala_media_store", {
-        owner: expectedOwner, file_name: file.name, audio, base64: btoa(binary),
+        owner: expectedOwner, fileName: file.name, audio, base64: btoa(binary),
       }).catch((e) => { throw toHttpError(e); });
       return toDisplayUrl(res.relative);
     }
@@ -887,9 +887,9 @@ export function serial<T>(fn: () => Promise<T>): Promise<T> {
 
 const draftLocks = new Map<string, Promise<unknown>>();
 export async function sendDraft(key: string, user: string) {
-  // Sin navigator.locks en Desktop: una cadena de promesas por borrador
-  // es la única sincronización, y funciona igual en web. (No usar
-  // serial() aquí: los llamadores ya lo usan y anidarlos se bloquearía.)
+  // Una cadena por borrador evita escrituras simultáneas del mismo elemento.
+  // No envolver sendDraft() en serial(): su transacción local ya usa esa cola,
+  // y anidarla en escritorio hace que la promesa espere por sí misma.
   const prev = draftLocks.get(key) ?? Promise.resolve();
   const task = prev.then(() => sendDraftInner(key, user), () => sendDraftInner(key, user));
   draftLocks.set(key, task.catch(() => {}));
