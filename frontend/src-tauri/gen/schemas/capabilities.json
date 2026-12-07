@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"Acceso de VALA al SQLite y archivos propios de la app.","local":true,"windows":["main"],"permissions":["core:default","sql:default","sql:allow-execute","sql:allow-select","fs:default","fs:allow-app-read-recursive","fs:allow-app-write-recursive","dialog:default"]}}

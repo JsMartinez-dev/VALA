@@ -1,0 +1,49 @@
+
+name: Release VALA (Windows)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Rust estable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Instalar dependencias del frontend
+        run: npm ci
+
+      - name: Compilar el frontend
+        run: npm run build
+
+      - name: Verificación offline del núcleo
+        run: node scripts/desktop-offline-check.mjs
+
+      - name: Compilar instalador NSIS con Tauri
+        run: npm run tauri build
+
+      - name: Subir el instalador al Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: VALA ${{ github.ref_name }}
+          generate_release_notes: true
+          files: frontend/src-tauri/target/release/bundle/nsis/VALA_1.0.0_x64-setup.exe

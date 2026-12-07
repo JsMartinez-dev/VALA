@@ -12,6 +12,32 @@ Configura DATABASE_PASSWORD en el entorno de Spring Boot y DATABASE_USER si tu r
 
 Abre `backend` en IntelliJ IDEA y pulsa **Run** junto a `main` en `Diario.java`. Spring Boot sirve la API en el puerto 8087 y usa PostgreSQL en `localhost:5432/entre_dias`. En una terminal, ejecuta `npm run dev` desde `frontend` y abre [el diario en Vite](http://127.0.0.1:5173/).
 
+## VALA Desktop (Windows, 100% offline)
+
+La aplicación de escritorio es Tauri 2 + React y **no usa Spring Boot, PostgreSQL, Neon ni R2**: guarda todo en SQLite local (`vala.db`) y archivos en la carpeta de datos del usuario. La vía web sigue intacta y no se sincroniza con Desktop en esta fase.
+
+### Instalar y desarrollar (Windows)
+
+```powershell
+# Requisitos: Node.js 20+, Rust estable (rustup) y WebView2 (incluido en Windows 11)
+cd frontend
+npm install
+npm run dev          # desarrollo con Tauri
+npm run tauri build  # instalador NSIS en src-tauri/target/release/bundle/nsis/
+```
+
+En Linux solo se puede verificar el frontend (`npm run build`) y el núcleo
+local con `node scripts/desktop-offline-check.mjs`; el `.exe` NSIS debe
+generarse en Windows con WebView2. No hay firma de código configurada.
+
+### Datos, copias y recuperación
+
+- Datos en `%APPDATA%\co.entredias.vala\` (`vala.db`, `media/`, `thumbs/`, `backups/`). La desinstalación no borra esa carpeta.
+- Copia de seguridad `.vala`: ZIP con `vala.db` + `media/` + `thumbs/` + `manifest.json` (versiones y checksums SHA-256). Se crea y restaura desde **Ajustes → Almacenamiento**; antes de restaurar se guarda una copia previa y, si la validación falla, no se toca ningún dato.
+- Exportar/importar recuerdos usa JSON `vala-export` v1 (documentado en `docs/desktop-offline.md`); la importación combina, no reemplaza.
+- Contraseñas con Argon2id en el núcleo Rust (el fallback TS usa PBKDF2-SHA256); el código de recuperación es de un solo uso y solo se guarda su hash. La contraseña protege el acceso en la app; los archivos en disco no están cifrados.
+- Mensajes comprensibles para base dañada, migración fallida, disco lleno, archivo o copia inválidos y recuperación de cuenta. Detalle y matriz de aceptación en [docs/desktop-offline.md](docs/desktop-offline.md).
+
 ## Propósito
 Diario digital personal inspirado en Notion. Cada mes reúne escritos, fotos, recuerdos, música, favoritos, aprendizajes, intenciones y una retrospectiva. La primera usuaria será Valentina; se prioriza privacidad, facilidad de uso y conservación de recuerdos por encima de métricas de productividad.
 

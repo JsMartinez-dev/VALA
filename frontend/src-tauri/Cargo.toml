@@ -8,12 +8,24 @@ tauri-build = { version = "2", features = [] }
 url = "2"
 
 [dependencies]
-tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6"] }
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "protocol-asset"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
 tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 url = "2"
+# Perfil offline de VALA (SQLite local, autenticación, medios, copias).
+rusqlite = { version = "0.32", features = ["bundled"] }
+argon2 = "0.5"
+sha2 = "0.10"
+# rand no se usa directamente, pero su feature `getrandom` habilita
+# `argon2::password_hash::rand_core::OsRng`; quitarlo rompe la compilación.
+rand = "0.8"
+base64 = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+uuid = { version = "1", features = ["v4"] }
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]

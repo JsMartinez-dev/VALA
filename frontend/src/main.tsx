@@ -3,8 +3,9 @@ import { Splash } from "./Splash";
 import { createRoot } from "react-dom/client";
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, ChevronRight, FilePenLine, House, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, SkipForward, Sprout, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, FilePenLine, House, Info, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings as SettingsIcon, SkipForward, Sprout, Trash2, X } from "lucide-react";
 import { Brand } from "./Brand";
+import { Settings } from "./Settings";
 import { useJournalAudio } from "./Playlist";
 import { Auth } from "./Access";
 import { Drafts } from "./Drafts";
@@ -118,7 +119,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
   const boardPath = "/boards" + base + (!section ? "?overview=true" : "");
   const board = snapshot?.path === boardPath ? snapshot.board : undefined;
   useEffect(() => {
-    const label = { papelera: "Papelera", borradores: "Borradores", nuevo: "Nuevo año" }[sy];
+    const label = { papelera: "Papelera", borradores: "Borradores", nuevo: "Nuevo año", ajustes: "Ajustes", acerca: "Acerca de" }[sy];
     const part = section === "summary" ? "Resumen" : section === "edit" ? "Editar mes" : names[section as Kind];
     document.title = [part, label || (m && months[m - 1] ? months[m - 1] + " " + y : y || "Mi diario"), "Vala"].filter(Boolean).join(" · ");
   }, [sy, y, m, section]);
@@ -254,6 +255,28 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
       warn(e);
     }
   };
+  const removeForever = async (i: any) => {
+    if (!confirm("¿Eliminar definitivamente? Esto no se puede deshacer.")) return;
+    try {
+      await api(
+        "/trash/" +
+          (i.id ? "items/" + i.id : "boards/" + i.year + "/" + i.month),
+        "DELETE",
+      );
+      reload();
+    } catch (e) {
+      warn(e);
+    }
+  };
+  const emptyTrash = async () => {
+    if (!confirm("¿Vaciar la papelera definitivamente? Esto no se puede deshacer.")) return;
+    try {
+      await api("/trash/empty", "POST");
+      reload();
+    } catch (e) {
+      warn(e);
+    }
+  };
   const inPlayer = !section && !!board?.items.some(i => i.id === player.current?.id);
   return (
     <div className={"layout" + (collapsed ? " collapsed" : "")}>
@@ -282,6 +305,8 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
         <div className="bottom">
           <button onClick={() => go("/borradores")}><FilePenLine />Borradores</button>
           <button onClick={() => go("/papelera")}><Trash2 />Papelera</button>
+          <button onClick={() => go("/ajustes")}><SettingsIcon />Ajustes</button>
+          <button onClick={() => go("/acerca")}><Info />Acerca de</button>
           <button onClick={async () => {
             try { await api("/logout", "POST"); logout(); } catch (e) { warn(e); }
           }}><LogOut />Cerrar sesión</button>
@@ -309,6 +334,10 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
         )}
         {sy === "borradores" ? (
           <Drafts user={user} />
+        ) : sy === "ajustes" ? (
+          <Settings user={user} tab="ajustes" />
+        ) : sy === "acerca" ? (
+          <Settings user={user} tab="acerca" />
         ) : sy === "nuevo" ? (
           <article className="sheet">
             <h1>Nuevo año</h1>
@@ -318,6 +347,11 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           <article className="sheet">
             <h1>Papelera</h1>
             <p>Puedes recuperar lo que eliminaste durante siete días.</p>
+            {trash.length > 0 && (
+              <div className="row wrap">
+                <button className="light" onClick={emptyTrash}>Vaciar papelera</button>
+              </div>
+            )}
             {trash.length === 0 && <p className="empty">La papelera está vacía.</p>}
             {trash.map((i) => (
               <div className="entry" key={i.id || i.year + "-" + i.month}>
@@ -338,6 +372,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
                   </small>
                 </div>
                 <button onClick={() => restore(i)}>Restaurar</button>
+                <button className="plain" onClick={() => removeForever(i)}>Eliminar definitivamente</button>
               </div>
             ))}
           </article>

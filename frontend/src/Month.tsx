@@ -20,7 +20,7 @@ const shortcuts = [
 function images(items: Item[]) {
   const result = new Set<string>();
   function walk(node: any) {
-    if (node.type === "image" && node.props?.url?.startsWith("/api/v1/media/"))
+    if (node.type === "image" && typeof node.props?.url === "string" && node.props.url)
       result.add(node.props.url);
     node.children?.forEach(walk);
   }
