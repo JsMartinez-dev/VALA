@@ -48,12 +48,12 @@ test("la papelera ofrece restaurar, eliminar definitivamente y vaciar", async ({
     else await route.fulfill({ status: 200, body: "" });
   });
   await page.goto("/#/papelera");
-  await expect(page.getByRole("heading", { name: "Papelera" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Papelera", exact: true })).toBeVisible();
   await expect(page.getByText("Recuerdo en papelera")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Restaurar" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Vaciar papelera" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Restaurar", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Vaciar papelera", exact: true })).toBeVisible();
   page.on("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Eliminar definitivamente" }).click();
+  await page.getByRole("button", { name: "Eliminar definitivamente", exact: true }).click();
   await expect.poll(() => deleted).toBe(true);
 });
 
