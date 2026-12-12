@@ -12,6 +12,7 @@
 | ADR-008 | Layout fijo según Stitch                           | Implementado según referencia Stitch local                       |
 | ADR-009 | Resumen mensual sin IA                             | Confirmado; detalle SPEC-08                           |
 | ADR-010 | Borrado de tablero conservando identidad temporal  | Propuesta técnica por validar                         |
+| ADR-011 | Tema claro/oscuro con preferencia local (`vala-theme`) | Implementado; validado visualmente y con pruebas   |
 
 Referencias: https://www.blocknotejs.org/ · https://dexie.org/ · https://tanstack.com/query/latest · https://zustand.docs.pmnd.rs/ · https://developers.cloudflare.com/r2/.
 

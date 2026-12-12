@@ -11,6 +11,7 @@
 | 06 | Favoritos por categoría y notas de aprendizajes |
 | 07 | Intenciones con seguimiento y evaluación |
 | 08 | Resumen determinista a partir de las fichas activas del mes |
+| 10 | Tema claro/oscuro local con toggle en el crumb, arranque sin parpadeo y editor sincronizado |
 
 La verificación local usa datos ficticios y PostgreSQL real. El despliegue público y la validación de la experiencia por Valentina quedan pendientes.
 
