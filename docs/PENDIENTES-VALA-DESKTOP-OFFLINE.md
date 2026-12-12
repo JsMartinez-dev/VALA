@@ -41,7 +41,7 @@ La capa local, sin embargo, solo implementa una parte de los endpoints que consu
 
 - [ ] Sustituir el hash SHA-256 rápido actual por derivación de contraseña con sal única y coste configurable, como Argon2id o scrypt, implementada en el núcleo Rust. Comparar hashes en tiempo constante.
 - [ ] Guardar y verificar los códigos de recuperación: crear código impredecible, almacenar solo su hash, validar el cambio de contraseña y hacer el código de un solo uso. El flujo de recuperación debe funcionar después de reiniciar la aplicación.
-- [ ] Definir el modelo local de acceso: registro inicial, inicio/cierre de sesión, bloqueo por intentos, cambio de contraseña y qué ocurre si se olvida la contraseña y no hay código de recuperación.
+- [ ] Definir el modelo local de acceso: registro inicial (una sola cuenta por dispositivo), inicio/cierre de sesión sin bloqueo temporal, cambio de contraseña y qué ocurre si se olvida la contraseña y no hay código de recuperación.
 - [ ] Evitar que todo `owner` o el acceso a operaciones se base únicamente en un valor mutable del frontend. Aplicar autorización y validación también en los comandos Rust que acceden a datos/archivos.
 - [ ] No guardar contraseñas, códigos de recuperación ni contenido privado en logs. Reducir datos personales expuestos en metadatos y mensajes de error.
 - [ ] Decidir si se cifra la base de datos y los adjuntos en reposo. Si se requiere protección ante acceso al disco o copias robadas, diseñar gestión de claves (por usuario/Windows DPAPI) y recuperación; una contraseña de interfaz sin cifrado del archivo no protege los datos offline.

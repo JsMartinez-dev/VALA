@@ -65,8 +65,8 @@ o `asset://` viejas se convierten a relativas si el archivo existe.
   `DELETE /trash/items/:id`, `DELETE /trash/boards/:y/:m` y
   `POST /trash/empty` borran definitivamente (y liberan sus medios si
   nadie más los referencia). La purga de vencidos corre al arrancar.
-- Auth: registro solo si no hay cuenta (409 si la hay); login con bloqueo
-  (5 intentos → 10 minutos, 429); `/recover` con código de 72 caracteres,
+- Auth: registro solo si no hay cuenta (409 si la hay); login sin bloqueo
+  temporal (reintentos ilimitados); `/recover` con código de 72 caracteres,
   un solo uso, rota el código y sube `epoch`; cambio de contraseña
   (conserva el código de recuperación que el usuario ya conoce; solo
   `/recover` lo rota); `/me` refleja la sesión persistida en `settings`.
@@ -136,8 +136,8 @@ la copia `.vala` para un respaldo íntegro.
 ## Matriz de aceptación offline (para Windows/WebView2)
 
 1. Instalar el NSIS en Windows limpio sin internet: abre y muestra el inicio.
-2. Crear cuenta, cerrar y reabrir: la sesión local persiste; login con
-   contraseña incorrecta 5 veces bloquea 10 minutos; recuperar con la
+2. Crear cuenta, cerrar y reabrir: la sesión local persiste; varios intentos
+   con contraseña incorrecta no bloquean el acceso; recuperar con la
    llave cambia la contraseña y la llave vieja ya no sirve.
 3. Crear año, abrir cada mes, crear/editar/leer/borrar/restaurar los 8
    tipos (entry, memory, photo, track, favorite, learning, goal, page);

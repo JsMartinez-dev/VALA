@@ -15,7 +15,7 @@
 //   mes, borra sus fichas y sube resetVersion (borradores viejos quedan inválidos).
 
 import {
-  MIGRATIONS, SCHEMA_VERSION, MAX_MEDIA_BYTES, LOGIN_MAX_ATTEMPTS, LOGIN_LOCK_MS,
+  MIGRATIONS, SCHEMA_VERSION, MAX_MEDIA_BYTES,
   TRASH_RETENTION_DAYS, isUuid, mediaRefsIn, nowIso, randomUuid, sha256Hex,
   type LocalDb,
 } from "./desktopStore";
@@ -222,7 +222,7 @@ export async function registerAccount(db: LocalDb, name: string, email: string, 
   const cleanEmail = validateEmail(email);
   validatePassword(password, true);
   const existing = await db.select<{ id: string }[]>("SELECT id FROM accounts LIMIT 1");
-  if (existing.length) fail(409, "Este correo ya tiene una cuenta. Puedes iniciar sesión.");
+  if (existing.length) fail(409, "Ya existe una cuenta. Inicia sesión o usa tu llave de recuperación.");
   const id = randomUuid();
   const recovery = newRecoveryCode();
   const hash = await pbkdf2Hash(password);
@@ -237,21 +237,11 @@ export async function registerAccount(db: LocalDb, name: string, email: string, 
 
 export async function loginAccount(db: LocalDb, email: string, password: string): Promise<{ id: string }> {
   const cleanEmail = validateEmail(email);
-  const attemptsKey = `login_attempts:${cleanEmail}`;
-  const raw = await getSetting(db, attemptsKey);
-  const attempts = raw ? JSON.parse(raw) as { count: number; lockedUntil: number } : { count: 0, lockedUntil: 0 };
-  if (attempts.lockedUntil > Date.now()) fail(429, "Demasiados intentos. Vuelve en diez minutos.");
   const rows = await db.select<AccountRow[]>("SELECT * FROM accounts WHERE email=?", [cleanEmail]);
   const account = rows[0];
   // Verificar aunque no exista la cuenta, para no revelar si existe.
   const valid = account ? await verifyPassword(password, account.id, account.password_hash) : await pbkdf2Verify(password, await pbkdf2Hash(randomUuid()));
-  if (!valid || !account) {
-    const count = attempts.count + 1;
-    const lockedUntil = count >= LOGIN_MAX_ATTEMPTS ? Date.now() + LOGIN_LOCK_MS : 0;
-    await setSetting(db, attemptsKey, JSON.stringify({ count, lockedUntil }));
-    fail(401, "Inicia sesión para continuar.");
-  }
-  await setSetting(db, attemptsKey, JSON.stringify({ count: 0, lockedUntil: 0 }));
+  if (!valid || !account) fail(401, "Correo o contraseña incorrectos.");
   // Migración de hash legacy a PBKDF2 tras un inicio correcto.
   if (!account.password_hash.startsWith("pbkdf2$") && !account.password_hash.startsWith("$argon2")) {
     await db.execute("UPDATE accounts SET password_hash=? WHERE id=?", [await pbkdf2Hash(password), account.id]);
@@ -271,7 +261,6 @@ export async function recoverAccount(db: LocalDb, email: string, password: strin
   const next = newRecoveryCode();
   await db.execute("UPDATE accounts SET password_hash=?, recovery_hash=?, epoch=epoch+1 WHERE email=? AND recovery_hash=?",
     [await pbkdf2Hash(password), await sha256Hex(next), cleanEmail, digest]);
-  await setSetting(db, `login_attempts:${cleanEmail}`, JSON.stringify({ count: 0, lockedUntil: 0 }));
   const session = await getSetting(db, "session_owner");
   if (session === account.id) await db.execute("DELETE FROM settings WHERE key='session_owner'");
   return { recovery: next };

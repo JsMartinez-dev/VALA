@@ -13,6 +13,8 @@
 | 08 | Resumen determinista a partir de las fichas activas del mes |
 | 10 | Tema claro/oscuro local con toggle en el crumb, arranque sin parpadeo y editor sincronizado |
 
+La versión 1.0.2 ajusta el acceso de escritorio: el registro con una cuenta ya creada cambia a inicio de sesión conservando el correo, el login distingue credenciales incorrectas y ya no aplica el bloqueo de diez minutos, por lo que se puede reintentar sin límite.
+
 La verificación local usa datos ficticios y PostgreSQL real. El despliegue público y la validación de la experiencia por Valentina quedan pendientes.
 
 La auditoría del 5 de diciembre distingue los flujos verificados, las pruebas con almacenamiento simulado y los requisitos operativos abiertos. [Auditoría técnica](AUDIT.md) · [Plan y evidencia de aceptación](IMPLEMENTATION_PLAN.md)

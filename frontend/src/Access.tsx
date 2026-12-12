@@ -5,13 +5,14 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
   const [mode, modeSet] = useState("login"),
     [err, errSet] = useState(""),
     [busy, busySet] = useState(false),
+    [email, setEmail] = useState(""),
     [result, setResult] = useState<any>();
   useEffect(() => {
     document.title = (result ? "Llave de recuperación" : mode === "login" ? "Iniciar sesión" : mode === "register" ? "Crear cuenta" : "Recuperar acceso") + " · Vala";
   }, [mode, result]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     busySet(true);
     errSet("");
     try {
@@ -19,11 +20,16 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
       if (res.recovery) setResult(res);
       else ready(res.id);
     } catch (e) {
-      errSet(
-        mode === "register" && e instanceof HttpError && e.status === 409
-          ? "Este correo ya tiene una cuenta. Puedes iniciar sesión."
-          : (e as Error).message,
-      );
+      let message = e instanceof Error ? e.message : String(e);
+      if (e instanceof HttpError && e.status === 409 && mode === "register") {
+        setEmail(data.email ?? "");
+        modeSet("login");
+        message =
+          "Ya existe una cuenta en este dispositivo. Escribe tu contraseña para entrar o usa tu llave de recuperación.";
+      } else if (e instanceof HttpError && e.status === 401 && mode === "login") {
+        message = "Correo o contraseña incorrectos.";
+      }
+      errSet(message);
     } finally {
       busySet(false);
     }
@@ -78,9 +84,11 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
               <label>
                 Correo
                 <input
+                  key={`email-${mode}`}
                   name="email"
                   type="email"
                   autoComplete="username"
+                  defaultValue={mode === "login" ? email : undefined}
                   spellCheck={false}
                   required
                 />

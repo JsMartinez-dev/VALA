@@ -39,6 +39,14 @@ const throwsStatus = async (fn, status, name) => {
   try { await fn(); } catch (e) { eq(e.status, status, name); return; }
   assert.fail(`${name}: no lanzó error`);
 };
+const throwsMessage = async (fn, status, message, name) => {
+  try { await fn(); } catch (e) {
+    eq(e.status, status, `${name}: estado`);
+    eq(e.message, message, `${name}: mensaje`);
+    return;
+  }
+  assert.fail(`${name}: no lanzó error`);
+};
 
 check("config de Tauri no usa objeto inválido para el plugin dialog", tauriConfig.plugins?.dialog == null);
 check("SQLite de escritorio no se precarga fuera de la carpeta local de VALA", tauriConfig.plugins?.sql?.preload == null);
@@ -79,13 +87,14 @@ eq(await core.runMigrations(db), 3, "migraciones idempotentes (segunda pasada)")
 // --- Cuenta ---
 const reg = await core.registerAccount(db, "Valentina", "vala@example.test", "contrasena-segura-1");
 check("registro devuelve id y código de recuperación de 72 caracteres", reg.id && reg.recovery.length === 72);
-await throwsStatus(() => core.registerAccount(db, "Otra", "otra@example.test", "contrasena-segura-1"), 409, "segundo registro rechazado (409)");
-await throwsStatus(() => core.loginAccount(db, "vala@example.test", "incorrecta"), 401, "login con contraseña incorrecta (401)");
+await throwsMessage(() => core.registerAccount(db, "Otra", "otra@example.test", "contrasena-segura-1"), 409, "Ya existe una cuenta. Inicia sesión o usa tu llave de recuperación.", "segundo registro rechazado (409)");
+await throwsMessage(() => core.loginAccount(db, "vala@example.test", "incorrecta"), 401, "Correo o contraseña incorrectos.", "login con contraseña incorrecta (401)");
 const login = await core.loginAccount(db, "vala@example.test", "contrasena-segura-1");
 eq(login.id, reg.id, "login correcto devuelve el mismo id");
 eq((await core.me(db)).id, reg.id, "/me refleja la sesión local");
-for (let i = 0; i < 5; i++) await core.loginAccount(db, "vala@example.test", "incorrecta").catch(() => {});
-await throwsStatus(() => core.loginAccount(db, "vala@example.test", "incorrecta"), 429, "bloqueo por intentos (429)");
+for (let i = 0; i < 8; i++) await core.loginAccount(db, "vala@example.test", "incorrecta").catch(() => {});
+const afterFailures = await core.loginAccount(db, "vala@example.test", "contrasena-segura-1");
+eq(afterFailures.id, reg.id, "sin bloqueo: el login correcto funciona tras varios fallos");
 const recovered = await core.recoverAccount(db, "vala@example.test", "nueva-contrasena-2", reg.recovery);
 check("recuperación devuelve un código nuevo", recovered.recovery.length === 72 && recovered.recovery !== reg.recovery);
 await throwsStatus(() => core.recoverAccount(db, "vala@example.test", "otra-contrasena-3", reg.recovery), 403, "código de recuperación de un solo uso (403 al reutilizar)");

@@ -13,6 +13,7 @@
 | ADR-009 | Resumen mensual sin IA                             | Confirmado; detalle SPEC-08                           |
 | ADR-010 | Borrado de tablero conservando identidad temporal  | Propuesta técnica por validar                         |
 | ADR-011 | Tema claro/oscuro con preferencia local (`vala-theme`) | Implementado; validado visualmente y con pruebas   |
+| ADR-012 | Acceso local: una sola cuenta por dispositivo, reintentos de contraseña sin bloqueo temporal y mensajes que dirigen a iniciar sesión o recuperar | Implementado en 1.0.2; pruebas de acceso en Chromium |
 
 Referencias: https://www.blocknotejs.org/ · https://dexie.org/ · https://tanstack.com/query/latest · https://zustand.docs.pmnd.rs/ · https://developers.cloudflare.com/r2/.
 

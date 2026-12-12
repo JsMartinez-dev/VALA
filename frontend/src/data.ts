@@ -79,7 +79,7 @@ export class HttpError extends Error {
           413: "El archivo o la cuota supera el límite.",
           415: "Este formato de archivo no es compatible.",
           422: "Revisa los datos introducidos.",
-          429: "Demasiados intentos. Vuelve en diez minutos.",
+          429: "Demasiados intentos. Inténtalo de nuevo.",
         } as Record<number, string>
       )[status] || "No se pudo completar la operación.",
     );

@@ -1,4 +1,4 @@
-//! Autenticación local: registro (solo si no hay cuentas), login con bloqueo,
+//! Autenticación local: registro (solo si no hay cuentas), login sin bloqueo,
 //! recuperación con código de un solo uso y cambio de contraseña.
 //!
 //! Contraseñas con Argon2id (parámetros por defecto de la crate argon2 0.5:
@@ -7,17 +7,12 @@
 
 use argon2::password_hash::{rand_core::OsRng, SaltString};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
-use chrono::{Duration, Utc};
 use rusqlite::params;
 use serde::Serialize;
-use serde_json::json;
 use tauri::AppHandle;
 use uuid::Uuid;
 
 use crate::vala_db::*;
-
-const MAX_LOGIN_ATTEMPTS: i64 = 5;
-const LOCK_MINUTES: i64 = 10;
 
 #[derive(Serialize)]
 pub struct RegisterResponse {
@@ -73,66 +68,6 @@ fn validate_password(password: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn attempts_key(email: &str) -> String {
-    format!("login_attempts:{}", email.to_lowercase())
-}
-
-fn read_attempts(conn: &rusqlite::Connection, email: &str) -> (i64, Option<String>) {
-    let raw = match get_setting(conn, &attempts_key(email)) {
-        Some(v) => v,
-        None => return (0, None),
-    };
-    let value: serde_json::Value = serde_json::from_str(&raw).unwrap_or(serde_json::Value::Null);
-    let count = value.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
-    let locked_until = value
-        .get("locked_until")
-        .and_then(|v| v.as_str())
-        .map(|s| s.to_string());
-    (count, locked_until)
-}
-
-fn write_attempts(
-    conn: &rusqlite::Connection,
-    email: &str,
-    count: i64,
-    locked_until: Option<String>,
-) -> Result<(), String> {
-    let value = json!({ "count": count, "locked_until": locked_until });
-    set_setting(conn, &attempts_key(email), &value.to_string())
-}
-
-fn clear_attempts(conn: &rusqlite::Connection, email: &str) -> Result<(), String> {
-    delete_setting(conn, &attempts_key(email))
-}
-
-fn check_locked(conn: &rusqlite::Connection, email: &str) -> Result<(), String> {
-    let (_count, locked_until) = read_attempts(conn, email);
-    if let Some(until) = locked_until {
-        if let Ok(until_dt) = chrono::DateTime::parse_from_rfc3339(&until) {
-            if until_dt.with_timezone(&Utc) > Utc::now() {
-                return Err(err(
-                    429,
-                    "Demasiados intentos. Vuelve en diez minutos.",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
-/// Registra un intento fallido; al quinto, bloquea 10 minutos (429).
-fn record_failed_attempt(conn: &rusqlite::Connection, email: &str) -> Result<bool, String> {
-    let (count, _) = read_attempts(conn, email);
-    let count = count + 1;
-    if count >= MAX_LOGIN_ATTEMPTS {
-        let until = (Utc::now() + Duration::minutes(LOCK_MINUTES)).to_rfc3339();
-        write_attempts(conn, email, count, Some(until))?;
-        return Ok(true);
-    }
-    write_attempts(conn, email, count, None)?;
-    Ok(false)
-}
-
 #[tauri::command]
 pub fn vala_register(
     app: AppHandle,
@@ -157,7 +92,7 @@ pub fn vala_register(
     if count > 0 {
         return Err(err(
             409,
-            "Ya existe una cuenta en este dispositivo.",
+            "Ya existe una cuenta. Inicia sesión o usa tu llave de recuperación.",
         ));
     }
 
@@ -179,7 +114,6 @@ pub fn vala_register(
 pub fn vala_login(app: AppHandle, email: String, password: String) -> Result<LoginResponse, String> {
     let email = email.trim().to_lowercase();
     let conn = open_conn(&app)?;
-    check_locked(&conn, &email)?;
 
     let row = conn.query_row(
         "SELECT id, password_hash FROM accounts WHERE email = ?1",
@@ -188,23 +122,12 @@ pub fn vala_login(app: AppHandle, email: String, password: String) -> Result<Log
     );
     let (id, password_hash) = match row {
         Ok(v) => v,
-        Err(_) => {
-            // Correo inexistente: se cuenta igual, sin revelar si existe.
-            let locked = record_failed_attempt(&conn, &email)?;
-            if locked {
-                return Err(err(429, "Demasiados intentos. Vuelve en diez minutos."));
-            }
-            return Err(err(401, "Correo o contraseña incorrectos."));
-        }
+        // Correo inexistente: misma respuesta que una contraseña incorrecta.
+        Err(_) => return Err(err(401, "Correo o contraseña incorrectos.")),
     };
     if !verify_password(&password, &password_hash) {
-        let locked = record_failed_attempt(&conn, &email)?;
-        if locked {
-            return Err(err(429, "Demasiados intentos. Vuelve en diez minutos."));
-        }
         return Err(err(401, "Correo o contraseña incorrectos."));
     }
-    clear_attempts(&conn, &email)?;
     set_setting(&conn, "session_owner", &id)?;
     Ok(LoginResponse { id })
 }
@@ -219,7 +142,6 @@ pub fn vala_recover(
     let email = email.trim().to_lowercase();
     validate_password(&password)?;
     let conn = open_conn(&app)?;
-    check_locked(&conn, &email)?;
 
     let row = conn.query_row(
         "SELECT id, recovery_hash FROM accounts WHERE email = ?1",
@@ -228,19 +150,9 @@ pub fn vala_recover(
     );
     let (id, stored_hash) = match row {
         Ok(v) => v,
-        Err(_) => {
-            let locked = record_failed_attempt(&conn, &email)?;
-            if locked {
-                return Err(err(429, "Demasiados intentos. Vuelve en diez minutos."));
-            }
-            return Err(err(401, "El código de recuperación no es válido."));
-        }
+        Err(_) => return Err(err(401, "El código de recuperación no es válido.")),
     };
     if !ct_eq(&sha256_hex(code.trim().as_bytes()), &stored_hash) {
-        let locked = record_failed_attempt(&conn, &email)?;
-        if locked {
-            return Err(err(429, "Demasiados intentos. Vuelve en diez minutos."));
-        }
         return Err(err(401, "El código de recuperación no es válido."));
     }
 
@@ -253,7 +165,6 @@ pub fn vala_recover(
         params![password_hash, new_hash, id],
     )
     .map_err(|_| err(500, "No se pudo restablecer la contraseña."))?;
-    clear_attempts(&conn, &email)?;
     set_setting(&conn, "session_owner", &id)?;
     Ok(RecoverResponse {
         recovery: new_recovery,

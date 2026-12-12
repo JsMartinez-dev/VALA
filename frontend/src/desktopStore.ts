@@ -5,12 +5,10 @@
 // La vía web (Spring Boot + PostgreSQL + R2) no usa nada de aquí.
 
 export const SCHEMA_VERSION = 3;
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.2";
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 export const MAX_EXPORT_BYTES = 50 * 1024 * 1024;
 export const TRASH_RETENTION_DAYS = 7;
-export const LOGIN_MAX_ATTEMPTS = 5;
-export const LOGIN_LOCK_MS = 10 * 60 * 1000;
 
 export interface LocalDb {
   execute(sql: string, params?: unknown[]): Promise<void>;
