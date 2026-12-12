@@ -1,6 +1,6 @@
 .vala-splash {
   position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
-  background: #f3ebdf; color: #484434; transition: opacity 320ms ease;
+  background: var(--splash, #f3ebdf); color: var(--splash-ink, #484434); transition: opacity 320ms ease;
 }
 .vala-splash.leaving { opacity: 0; }
 .splash-art, .brand img {

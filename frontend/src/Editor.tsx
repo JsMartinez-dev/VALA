@@ -4,6 +4,7 @@ import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { es } from "@blocknote/core/locales";
 import { upload } from "./data";
+import { useTheme } from "./ThemeToggle";
 export default function Editor({
   blocks,
   change,
@@ -13,6 +14,7 @@ export default function Editor({
   change: (b: any[]) => void;
   onError: (s: string) => void;
 }) {
+  const { theme } = useTheme();
   const editor = useCreateBlockNote({
     initialContent: blocks?.length ? blocks : undefined,
     dictionary: es,
@@ -28,7 +30,7 @@ export default function Editor({
   return (
     <BlockNoteView
       editor={editor}
-      theme="light"
+      theme={theme}
       onChange={() => change(editor.document)}
     />
   );

@@ -4,8 +4,8 @@
 }
 html {
   font-family: "Segoe UI", system-ui, sans-serif;
-  color: #343a30;
-  background: #fcf9f4;
+  color: var(--ink-body);
+  background: var(--canvas-page);
 }
 body {
   margin: 0;
@@ -19,8 +19,8 @@ select {
 }
 button {
   cursor: pointer;
-  background: #495a40;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   border: 0;
   border-radius: 9px;
   padding: 0.625rem 1rem;
@@ -37,7 +37,7 @@ button:hover {
   filter: brightness(0.95);
 }
 :focus-visible {
-  outline: 3px solid #778969;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 svg {
@@ -56,12 +56,12 @@ svg {
 }
 .light,
 .tile {
-  color: #394532;
-  background: #ebe9df;
+  color: var(--tile-ink);
+  background: var(--tile);
 }
 .muted,
 small {
-  color: #626959;
+  color: var(--muted-soft);
 }
 .auth {
   min-height: 100dvh;
@@ -74,7 +74,7 @@ small {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #e7e5d8 url("/art/agua.jpg") center/cover;
+  background: var(--album-bg) url("/art/agua.jpg") center/cover;
   isolation: isolate;
   padding: 3rem;
 }
@@ -82,7 +82,7 @@ small {
   content: "";
   position: absolute;
   inset: 0;
-  background: #e6e1c885;
+  background: var(--album-overlay);
   z-index: -1;
 }
 .brand {
@@ -96,11 +96,11 @@ small {
 .brand > svg {
   width: 1.7em;
   height: 1.7em;
-  color: #677354;
+  color: var(--brand-icon);
 }
 .album-photo,
 .polaroid {
-  background: #fffaf0;
+  background: var(--paper-keep);
   padding: 12px 12px 32px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   transform: rotate(-3deg);
@@ -111,7 +111,7 @@ small {
   content: "";
   width: 45%;
   height: 1.25rem;
-  background: #d8c8aab0;
+  background: var(--paper-tape);
   position: absolute;
   top: -0.5rem;
   left: 27%;
@@ -119,7 +119,7 @@ small {
 }
 .album-photo {
   width: min(100%, 28rem, 52svh);
-  background: #fffaf0;
+  background: var(--paper-keep);
 }
 .album-photo img {
   display: block;
@@ -137,7 +137,7 @@ h2,
 h3 {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
-  color: #49533e;
+  color: var(--heading);
 }
 h1 {
   font-size: clamp(2.1rem, 4vw, 4rem);
@@ -166,8 +166,8 @@ label {
 }
 input,
 textarea {
-  border: 1px solid #bfc3b4;
-  background: #fffdf8;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
   border-radius: 8px;
   padding: 0.75rem;
   width: 100%;
@@ -176,7 +176,7 @@ code {
   overflow-wrap: anywhere;
   display: block;
   padding: 1rem;
-  background: #ecebe1;
+  background: var(--code-bg);
   margin-block: 1rem;
 }
 .links,
@@ -202,7 +202,7 @@ code {
   min-height: 100dvh;
 }
 .sidebar {
-  background: #eceae2;
+  background: var(--sidebar-ui);
   position: sticky;
   top: 0;
   height: 100dvh;
@@ -230,7 +230,7 @@ code {
   padding-inline-start: 2rem;
 }
 .sidebar .active {
-  background: #dce2d3;
+  background: var(--accent-soft);
 }
 .bottom {
   margin-top: auto;
@@ -248,7 +248,7 @@ code {
 }
 .cover {
   height: clamp(120px, 17vw, 220px);
-  background: #d6d7c8 url("/art/agua.jpg") center/cover;
+  background: var(--cover) url("/art/agua.jpg") center/cover;
   border-radius: 12px;
   display: flex;
   justify-content: flex-end;
@@ -257,7 +257,7 @@ code {
 }
 .cover button {
   font-size: 0.8rem;
-  background: #fffaf0eb;
+  background: var(--cover-button);
 }
 .titlebar {
   padding: 0 1rem 1.25rem;
@@ -267,7 +267,7 @@ code {
   width: clamp(72px, 8vw, 114px);
   aspect-ratio: 1;
   object-fit: cover;
-  border: 6px solid #fffbf1;
+  border: 6px solid var(--photo-border);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   border-radius: 8px;
   margin-top: -1.25rem;
@@ -283,7 +283,7 @@ code {
 }
 .titlebar p {
   margin: 0.4em 0;
-  color: #666955;
+  color: var(--subtitle);
 }
 .dashboard {
   display: grid;
@@ -310,8 +310,8 @@ code {
 .yeargrid button,
 .note,
 .entry {
-  background: #f3efe6;
-  border: 1px solid #e7e4d9;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
   border-radius: 13px;
   padding: clamp(16px, 1.7vw, 24px);
 }
@@ -324,8 +324,8 @@ code {
   gap: 1rem;
 }
 .note {
-  background: #eee8dc;
-  color: #565d4a;
+  background: var(--note);
+  color: var(--note-ink);
   text-align: start;
   justify-content: flex-start;
 }
@@ -348,7 +348,7 @@ code {
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
 }
 .yeargrid button {
-  color: #46513e;
+  color: var(--yeargrid-ink);
   align-items: flex-start;
   flex-direction: column;
 }
@@ -356,7 +356,7 @@ code {
   font: 1.5rem Georgia;
 }
 .sheet {
-  background: #fffdf8;
+  background: var(--sheet);
   max-width: 930px;
   margin: 1.5rem auto;
   padding: clamp(20px, 4vw, 48px);
@@ -374,7 +374,7 @@ code {
   gap: 0.875rem;
 }
 .entry {
-  background: #f8f6ed;
+  background: var(--surface-raised);
 }
 .entry > div {
   flex: 1;
@@ -398,14 +398,14 @@ code {
 }
 .thumbs button {
   padding: 4px;
-  background: #fff;
+  background: var(--thumbs-bg);
 }
 .preview {
   max-width: 100%;
   max-height: 320px;
 }
 .stats div {
-  background: #ebece1;
+  background: var(--stats-bg);
   padding: 0.75rem;
   border-radius: 10px;
 }
@@ -415,7 +415,7 @@ code {
 }
 .empty {
   padding: 2rem;
-  background: #f6f3eb;
+  background: var(--empty);
   border-radius: 10px;
 }
 .check {
@@ -426,7 +426,7 @@ code {
   width: auto;
 }
 .alert {
-  background: #f7eada;
+  background: var(--alert-bg);
   padding: 0.75rem;
   display: flex;
   justify-content: space-between;
@@ -435,7 +435,7 @@ code {
   position: fixed;
   bottom: 0.75rem;
   right: 0.75rem;
-  background: #ebece1;
+  background: var(--player-bg);
   padding: 0.625rem;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   border-radius: 14px;
@@ -457,7 +457,7 @@ code {
   min-height: 160px;
 }
 .sheet fieldset {
-  border: 1px solid #ccc;
+  border: 1px solid var(--fieldset-border);
 }
 .sheet p,
 .card li {

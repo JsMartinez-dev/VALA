@@ -10,6 +10,7 @@ import { useJournalAudio } from "./Playlist";
 import { Auth } from "./Access";
 import { Drafts } from "./Drafts";
 import { Month } from "./Month";
+import { ThemeProvider, ThemeToggle } from "./ThemeToggle";
 import {
   api,
   flush,
@@ -315,9 +316,10 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
         <header className="crumb">
           <button className="mobile plain" aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
           {collapsed && <button className="icon restore-sidebar" aria-label="Mostrar barra lateral" onClick={() => setCollapsed(false)}><PanelLeftOpen /></button>}
-          <button className="plain" onClick={() => go("/")}><House />Mi vida</button>
-          {y > 0 && <><ChevronRight /><button className="plain" onClick={() => go("/" + y)}>{y}</button></>}
-          {m > 0 && <><ChevronRight /><button className="plain" onClick={() => go(base)}>{months[m - 1]}</button></>}
+          <button className={"plain" + (y ? "" : " crumb-current")} onClick={() => go("/")}><House />Mi vida</button>
+          {y > 0 && <><ChevronRight /><button className={"plain" + (m ? "" : " crumb-current")} onClick={() => go("/" + y)}>{y}</button></>}
+          {m > 0 && <><ChevronRight /><button className="plain crumb-current" onClick={() => go(base)}>{months[m - 1]}</button></>}
+          <ThemeToggle />
         </header>
         {error && (
           <div className="alert" role="alert">
@@ -456,7 +458,9 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <HashRouter>
-    <App />
-  </HashRouter>,
+  <ThemeProvider>
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </ThemeProvider>,
 );
